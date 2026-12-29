@@ -11,3 +11,4 @@ class RoomState(BaseModel):
     name: str
     temperature: float | None = None
     humidity: float | None = None
+    co2: float | None = None

@@ -33,7 +33,7 @@ def _lines(rooms: tuple[RoomState, ...], warnings: tuple[str, ...] = ()) -> list
 
 
 ROOMS = (
-    RoomState(name="bedroom", temperature=24.8, humidity=36.0),
+    RoomState(name="bedroom", temperature=24.8, humidity=36.0, co2=1250.0),
     RoomState(name="balcony", temperature=21.9, humidity=None),
 )
 
@@ -52,7 +52,8 @@ def test_the_header_names_every_column() -> None:
 
     assert "ROOM" in header
     assert "TEMP" in header
-    assert "HUMIDITY" in header
+    assert "HUM" in header
+    assert "CO2" in header
 
 
 def test_each_room_is_one_row_with_right_aligned_readings() -> None:
@@ -63,6 +64,26 @@ def test_each_room_is_one_row_with_right_aligned_readings() -> None:
     assert "36%" in bedroom
     temperature = TABLE_COLUMNS[1]
     assert bedroom[temperature.right - len("24.8°C") : temperature.right] == "24.8°C"
+    co2 = TABLE_COLUMNS[3]
+    assert bedroom[co2.right - len("1250ppm") : co2.right] == "1250ppm"
+
+
+def test_four_digit_co2_leaves_the_separator_intact() -> None:
+    bedroom = next(line for line in _lines(ROOMS) if "BEDROOM" in line)
+
+    for column in SEPARATOR_COLUMNS:
+        assert bedroom[column] == "│"
+
+
+def test_a_ten_character_name_is_shown_whole() -> None:
+    rooms = (RoomState(name="Balcony SB", temperature=-10.5, humidity=100.0),)
+    row = next(line for line in _lines(rooms) if "BALCONY" in line)
+
+    assert "BALCONY SB" in row
+    assert "-10.5°C" in row
+    assert "100%" in row
+    for column in SEPARATOR_COLUMNS:
+        assert row[column] == "│"
 
 
 def test_a_missing_reading_keeps_the_row() -> None:
@@ -70,6 +91,7 @@ def test_a_missing_reading_keeps_the_row() -> None:
 
     assert "21.9°C" in balcony
     assert "--%" in balcony
+    assert "--ppm" in balcony
 
 
 def test_the_rules_tie_into_the_outer_frame() -> None:

@@ -47,10 +47,14 @@ entities:
 
   sun: sun.sun
 
+  # Up to six rooms fit. co2 is optional, rooms without it show --ppm. A room is shown
+  # under its key unless it sets a name; the panel has room for 10 characters of either,
+  # which is enough to tell two sensors in one room apart, as in "BALCONY SB".
   rooms:
     bedroom:
       temperature: sensor.bedroom_temperature
       humidity: sensor.bedroom_humidity
+      co2: sensor.bedroom_carbon_dioxide
     bathroom:
       temperature: sensor.bathroom_temperature
       humidity: sensor.bathroom_humidity

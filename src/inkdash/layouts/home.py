@@ -23,7 +23,7 @@ class HomeLayout(BaseLayout):
 
         panels = Horizontal(
             WeatherPanel(geometry, model),
-            SensorsPanel(geometry, model, "AQARA SENSORS"),
+            SensorsPanel(geometry, model, "SENSORS"),
             id="panels",
         )
         panels.styles.height = geometry.panel_height

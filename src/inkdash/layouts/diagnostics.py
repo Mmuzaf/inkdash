@@ -53,6 +53,8 @@ class DiagnosticsLayout(BaseLayout):
             canvas.put(row, 3, room.name, SECONDARY)
             canvas.put(row, 28, format_temperature(room.temperature), PRIMARY)
             canvas.put(row, 40, format_percent(room.humidity), PRIMARY)
+            if room.co2 is not None:
+                canvas.put(row, 50, f"{room.co2:.0f}ppm", PRIMARY)
 
         canvas.put(WARNINGS_ROW, 2, "WARNINGS", HEADING)
         warnings = model.warnings or ("none",)

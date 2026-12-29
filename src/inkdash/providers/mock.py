@@ -42,8 +42,8 @@ class MockProvider:
             weather=WeatherState.model_validate(raw.get("weather", {})),
             forecast=tuple(ForecastDay.model_validate(day) for day in raw.get("forecast", [])),
             rooms=tuple(
-                RoomState(name=name, **(values or {}))
-                for name, values in (raw.get("rooms") or {}).items()
+                RoomState.model_validate({"name": key} | (values or {}))
+                for key, values in (raw.get("rooms") or {}).items()
             ),
             inkplate=InkplateState.model_validate(raw.get("inkplate", {})),
             history=_build_history(raw.get("history")),

@@ -24,6 +24,7 @@ CONFIG_DATA: dict[str, Any] = {
             "bedroom": {
                 "temperature": "sensor.bedroom_temperature",
                 "humidity": "sensor.bedroom_humidity",
+                "co2": "sensor.bedroom_carbon_dioxide",
             },
             "balcony": {
                 "temperature": "sensor.balcony_temperature",
@@ -209,6 +210,37 @@ async def test_unavailable_states_become_none(provider: HomeAssistantProvider) -
     assert balcony.humidity is None
 
 
+async def test_co2_is_read_only_where_configured(provider: HomeAssistantProvider) -> None:
+    model = await provider.load()
+
+    bedroom, balcony = model.room("bedroom"), model.room("balcony")
+    assert bedroom is not None and balcony is not None
+    assert bedroom.co2 == pytest.approx(713)
+    assert balcony.co2 is None
+    assert not model.warnings, "a room without a CO2 sensor is not a failure"
+
+
+async def test_a_room_is_shown_under_its_configured_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rooms = CONFIG_DATA["entities"]["rooms"]
+    config = Config.model_validate(
+        CONFIG_DATA
+        | {
+            "entities": CONFIG_DATA["entities"]
+            | {"rooms": rooms | {"balcony": rooms["balcony"] | {"name": "Balcony SB"}}}
+        }
+    )
+    provider = _provider(monkeypatch, _handler(), config)
+
+    model = await provider.load()
+
+    assert [room.name for room in model.rooms] == ["bedroom", "Balcony SB"]
+    balcony = model.room("balcony sb")
+    assert balcony is not None
+    assert balcony.temperature == pytest.approx(21.9)
+
+
 async def test_history_skips_non_numeric_states(provider: HomeAssistantProvider) -> None:
     model = await provider.load()
 
@@ -236,4 +268,4 @@ async def test_a_missing_entity_degrades_instead_of_failing(
 async def test_probe_reports_entity_count(provider: HomeAssistantProvider) -> None:
     report = await provider.probe()
 
-    assert report["entity_count"] == 9
+    assert report["entity_count"] == 10

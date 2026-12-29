@@ -72,8 +72,11 @@ class HomeAssistantConfig(BaseModel):
 class RoomEntities(BaseModel):
     model_config = ConfigDict(frozen=True)
 
+    # What the dashboard calls the room, defaulting to its key under entities.rooms.
+    name: str | None = None
     temperature: str | None = None
     humidity: str | None = None
+    co2: str | None = None
 
 
 class WeatherEntities(BaseModel):

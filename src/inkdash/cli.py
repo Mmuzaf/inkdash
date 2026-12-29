@@ -279,7 +279,7 @@ def _configured_entities(config: Config) -> set[str]:
     entities = config.entities
     configured = {entities.weather.entity, entities.sun}
     for room in entities.rooms.values():
-        configured.update(filter(None, (room.temperature, room.humidity)))
+        configured.update(filter(None, (room.temperature, room.humidity, room.co2)))
     configured.update(
         filter(None, (entities.history.entity, entities.inkplate.battery, entities.inkplate.wifi))
     )
@@ -291,7 +291,13 @@ def _looks_like_sensor(entity_id: str, state: dict[str, object]) -> bool:
         return False
     attributes = state.get("attributes")
     device_class = attributes.get("device_class") if isinstance(attributes, dict) else None
-    return device_class in {"temperature", "humidity", "battery", "signal_strength"}
+    return device_class in {
+        "temperature",
+        "humidity",
+        "carbon_dioxide",
+        "battery",
+        "signal_strength",
+    }
 
 
 if __name__ == "__main__":

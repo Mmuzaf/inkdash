@@ -141,17 +141,21 @@ class HomeAssistantProvider:
                 asyncio.gather(
                     self._state(client, room.temperature, warnings),
                     self._state(client, room.humidity, warnings),
+                    self._state(client, room.co2, warnings),
                 )
                 for room in configured.values()
             )
         )
         return tuple(
             RoomState(
-                name=name,
+                name=room.name or key,
                 temperature=_as_float(temperature),
                 humidity=_as_float(humidity),
+                co2=_as_float(co2),
             )
-            for name, (temperature, humidity) in zip(configured, results, strict=True)
+            for (key, room), (temperature, humidity, co2) in zip(
+                configured.items(), results, strict=True
+            )
         )
 
     async def _forecast(

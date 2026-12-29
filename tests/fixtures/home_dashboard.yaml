@@ -39,6 +39,7 @@ rooms:
   bedroom:
     temperature: 24.8
     humidity: 36
+    co2: 713
   bathroom:
     temperature: 25.2
     humidity: 37

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from inkdash.model import DashboardModel, RoomState
-from inkdash.widgets.base import Geometry, Panel, format_temperature
+from inkdash.widgets.base import Geometry, Panel, format_percent, format_temperature
 from inkdash.widgets.canvas import FRAME, HEADING, PRIMARY, SECONDARY, Canvas
 
 
@@ -21,11 +21,15 @@ class Column:
 
 # Spans for the 40 cell sensor panel: the outer frame owns columns 0 and 39, so the table
 # fills 1 to 38 with a single-line separator between neighbouring columns. The panel is this
-# narrow because the forecast strip next to it needs the width more than a room name does.
+# narrow because the forecast strip next to it needs the width more than a room name does,
+# which is also why humidity is headed HUM: four readings only fit with short headers. Room
+# names get 10 characters, enough for "BALCONY SB"; that leaves TEMP exactly wide enough for
+# "-10.5°C", which then meets the separator without a gap.
 TABLE_COLUMNS = (
-    Column("ROOM", 1, 16),
-    Column("TEMP", 18, 27, align_right=True),
-    Column("HUMIDITY", 29, 38, align_right=True),
+    Column("ROOM", 1, 12),
+    Column("TEMP", 14, 21, align_right=True),
+    Column("HUM", 23, 28, align_right=True),
+    Column("CO2", 30, 38, align_right=True),
 )
 SEPARATOR_COLUMNS = tuple(column.right + 1 for column in TABLE_COLUMNS[:-1])
 
@@ -68,7 +72,8 @@ class SensorsPanel(Panel):
             _separators(canvas, row)
             _cell(canvas, row, TABLE_COLUMNS[0], room.name.upper(), PRIMARY)
             _cell(canvas, row, TABLE_COLUMNS[1], format_temperature(room.temperature), PRIMARY)
-            _cell(canvas, row, TABLE_COLUMNS[2], _humidity(room), SECONDARY)
+            _cell(canvas, row, TABLE_COLUMNS[2], format_percent(room.humidity), SECONDARY)
+            _cell(canvas, row, TABLE_COLUMNS[3], _co2(room), SECONDARY)
 
         if model.warnings:
             canvas.put_right(
@@ -101,5 +106,5 @@ def _cell(canvas: Canvas, row: int, column: Column, text: str, shade: int) -> No
         canvas.put(row, column.left + 1, text[: column.right - column.left - 1], shade)
 
 
-def _humidity(room: RoomState) -> str:
-    return f"{room.humidity:.0f}%" if room.humidity is not None else "--%"
+def _co2(room: RoomState) -> str:
+    return f"{room.co2:.0f}ppm" if room.co2 is not None else "--ppm"
